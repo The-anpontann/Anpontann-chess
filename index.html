@@ -428,6 +428,8 @@
       .ed-disc.b { background: #1d1236; border: 3px solid #1d1236; box-shadow: 0 0 0 1.5px #ffffff; }
       .ed-disc.yuki { background: #dcecf8; }
       .ed-disc img { width: 76%; height: 76%; object-fit: contain; }
+      .ed-rule-row label { flex-wrap: nowrap; white-space: nowrap; }
+      .ed-rule-row select { flex: 1 1 auto; min-width: 0; max-width: none; }
 
       /* ---- トースト ---- */
       .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 90; background: var(--ink); color: var(--bg); font-weight: 800; font-size: 0.95rem; padding: 10px 20px; border-radius: 999px; box-shadow: var(--shadow); max-width: 92vw; text-align: center; }
@@ -633,14 +635,101 @@
       @media (prefers-reduced-motion: reduce) {
         .cheat-card.god, .board-frame.fx-spin .board, .board-frame.fx-rainbow, .board-frame.shaking, .cheer-squad img { animation: none; }
       }
+
+      /* ================================================================
+         【CSS-14】タブ形式UI（PC・スマホ共通／クリッカー方式）
+         対戦・設定・あそぶ・記録・ガイドをタブで切り替える。
+         カードのグループは JS が data-group を付ける。
+         ================================================================ */
+      .layout { display: block; }
+      .board-area { max-width: 660px; }
+      body[data-tab="play"] .panel { display: none; }
+      body:not([data-tab="play"]) .board-area { display: none; }
+      .panel {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+        gap: 14px; align-items: start; width: 100%;
+      }
+      .panel .card { display: none; }
+      body[data-tab="settings"] .panel .card[data-group="settings"]:not([hidden]),
+      body[data-tab="asobu"] .panel .card[data-group="asobu"]:not([hidden]),
+      body[data-tab="records"] .panel .card[data-group="records"]:not([hidden]),
+      body[data-tab="guide"] .panel .card[data-group="guide"]:not([hidden]) { display: block; }
+      #onlineCard { order: 2; } #profileCard { order: 3; } #dataCard { order: 4; }
+      .tabbar {
+        display: flex; gap: 6px; justify-content: center; margin: 0 auto 16px; max-width: 680px;
+        background: var(--panel); border: 2px solid var(--line); border-radius: 999px; padding: 5px;
+        box-shadow: var(--shadow); position: sticky; top: 10px; z-index: 40;
+      }
+      .tabbar button {
+        flex: 1; border: 0; background: transparent; color: var(--ink); font-weight: 800;
+        font-size: 1rem; border-radius: 999px; padding: 10px 4px; cursor: pointer; min-height: 48px;
+        white-space: nowrap;
+      }
+      .tabbar button.on { background: var(--accent); color: #ffffff; }
+      .seg button { white-space: nowrap; font-size: 0.88rem; }
+      .quick-actions { display: flex; gap: 8px; margin-top: 12px; }
+      .quick-actions .btn { flex: 1; min-height: 48px; }
+
+      /* ---- スマホ調整 ---- */
+      @media (max-width: 860px) {
+        .wrap { padding: 10px 8px calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .btn, .mini-btn, select, .card { scroll-margin-bottom: 104px; }
+        header { margin: 2px 0 10px; }
+        header h1 { font-size: 1.35rem; }
+        header p { font-size: 0.85rem; }
+        .board-frame { padding: 5px; border-radius: 14px; }
+        .player-bar { padding: 5px 8px; min-height: 42px; }
+        .captured img, .captured .cap-std { width: 22px; height: 22px; }
+        .status { font-size: 1rem; padding: 8px; margin-top: 10px; }
+        .commentator img { width: 40px; height: 40px; }
+        .stamp-bar { justify-content: center; }
+        .panel { grid-template-columns: 1fr; }
+        .card { padding: 12px; border-radius: 14px; }
+        .seg button { font-size: clamp(0.78rem, 3.4vw, 0.9rem); padding: 8px 2px; min-height: 48px; white-space: nowrap; }
+        .diff-row { margin-top: 8px; }
+        .diff-row label { font-size: 0.9rem; gap: 8px; }
+        .diff-row select { min-height: 46px; padding: 4px 8px; max-width: 56%; font-size: 0.95rem; }
+        .diff-row .text-input { max-width: 56%; }
+        .btn { min-height: 48px; flex: 1 1 130px; }
+        .mini-btn { min-height: 44px; padding: 8px 12px; }
+        .modal-back { padding: 10px 8px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .modal { padding: 16px 12px; }
+        .modal.wide { max-width: none; }
+        .ed-pal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .ed-pal > button { width: auto; height: auto; aspect-ratio: 1 / 1; min-height: 44px; }
+        .ed-pal > button.erase { grid-column: 1 / -1; aspect-ratio: auto; min-height: 46px; }
+        .ed-disc { width: 86%; height: 86%; }
+        .legend .lg-disc { width: 36px; height: 36px; }
+        .legend .lg-name { white-space: normal; }
+        .god-tabs { flex-wrap: wrap; }
+        .god-tabs button { flex: 1 1 30%; min-height: 48px; }
+        .switch { width: 60px; height: 36px; }
+        .switch::after { width: 28px; height: 28px; }
+        .switch.on::after { left: 26px; }
+        .toast { bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .tabbar {
+          position: fixed; left: 8px; right: 8px; top: auto;
+          bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+          margin: 0; max-width: none; z-index: 60;
+        }
+        .tabbar button { font-size: 0.95rem; min-height: 52px; }
+      }
     </style>
   </head>
-  <body>
+  <body data-tab="play">
     <div class="wrap">
       <header>
         <h1 id="title">あんぽんたん共和国チェス</h1>
         <p>国民たちが駒になったチェス。コンピュータとも、ふたりでも対戦できるよ。</p>
       </header>
+
+      <nav class="tabbar" aria-label="画面切り替え">
+        <button type="button" data-tab-btn="play" class="on">対戦</button>
+        <button type="button" data-tab-btn="settings">設定</button>
+        <button type="button" data-tab-btn="asobu">あそぶ</button>
+        <button type="button" data-tab-btn="records">記録</button>
+        <button type="button" data-tab-btn="guide">ガイド</button>
+      </nav>
 
       <div class="layout">
         <section class="board-area" aria-label="対戦盤">
@@ -680,6 +769,12 @@
           <div class="stamp-bar" id="stampBar"></div>
           <div class="cheer-squad hidden" id="cheerSquad" aria-hidden="true">
             <img src="assets/anpontan.svg" alt="" /><img src="assets/tantanmen.svg" alt="" /><img src="assets/ponpontan.svg" alt="" /><img src="assets/ahonntan.svg" alt="" /><img src="assets/nyanpontan.svg" alt="" /><img src="assets/tantanpon.svg" alt="" />
+          </div>
+          <div class="quick-actions">
+            <button type="button" class="btn primary" id="quickNewBtn">新しいゲーム</button>
+            <button type="button" class="btn" id="quickUndoBtn">待った</button>
+            <button type="button" class="btn" id="quickHintBtn">ヒント</button>
+            <button type="button" class="btn" id="quickFlipBtn">盤を反転</button>
           </div>
         </section>
 
@@ -861,6 +956,9 @@
             <div class="btn-row">
               <button type="button" class="btn" id="shotBtn">盤面をPNGで保存</button>
               <button type="button" class="btn" id="fullBtn">全画面にする</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="resetSettingsBtn2">設定を初期状態に戻す</button>
             </div>
           </div>
 
@@ -1254,7 +1352,7 @@
               <b>オンライン対戦</b>は、上のモード選択の「オンライン対戦」ボタンから。<b>ランダムマッチ</b>は待っている人と自動でつながり、<b>部屋を作る</b>と4けたの部屋番号が出るので、友達に教えて「部屋に入る」で入れてもらってね。対戦条件（<b>盤面の大きさ 6×6／8×8／10×8</b>、キング取りルール、持ち時間）は部屋を作った人の設定が両方に使われるよ。盤面の大きさはコンピュータ戦・ふたり対戦でも変えられるよ。<br />
               設定を最初の状態に戻したい時は、設定パネルの下の<b>「設定をリセット」</b>ボタン（戦績や保存棋譜は消えない）。戦績・実績・保存棋譜まで消す時は別の<b>「データ全消去」</b>ボタンだよ。どちらも押すと確認が出るから間違えても大丈夫。<br />
               ルールには<b>3チェック</b>（3回チェックで勝ち）と<b>キング・オブ・ザ・ヒル</b>（キングが中央4マスに着いたら勝ち）も増えたよ。開始配置には<b>ポーン大戦争</b>と<b>ポーンなし戦</b>もあるよ。<br />
-              <b>複数キング</b>：局面エディタでキングを各色8個まで置けるよ。その場合はルールで「複数キング（1つ取られたら終了）」か「複数キング（全部取られたら負け）」を選んでね。キングは他の駒と同じように取れて、チェックは警告だけ。盤の上下のバーに「キング残り」が出るよ。<br />
+              <b>複数キング</b>：局面エディタでキングを各色8個まで置けるよ。その場合はエディタの中の「ルール（終了条件）」で「複数キング（1つ取られたら終了）」か「複数キング（全部取られたら負け）」を選んでね。キングは他の駒と同じように取れて、チェックは警告だけ。盤の上下のバーに「キング残り」が出るよ。<br />
               <b>もっと遊ぶ</b>カードには、勝ち抜き<b>トーナメント</b>、先に2勝の<b>三番勝負</b>、<b>エンドゲーム練習</b>、<b>オープニング練習</b>、3分間の<b>パズルラッシュ</b>があるよ。<b>記録プラス</b>では局面のFENコピー・読み込み、局面ブックマーク、設定のエクスポート／インポートができるよ。途中の対局は自動で残って、保存した対局のところから<b>再開</b>できるよ。<br />
               <b>プロフィール・表示と音の設定</b>では、名前や推し国民、ダーク固定、文字サイズ、効果音の種類と音量、アニメ速度、応援団、バイブレーション、着手の読み上げ、カスタムテーマ（盤の色を自由に作成）が変えられるよ。キーボードの矢印キー＋Enterでも指せるよ。<br />
               ヒント：タイトルを 5 回タップすると、かくれた何かが開くかも…？（開いた先は「神モード」―チートが100種以上ある内緒のパネルだよ）
@@ -1267,7 +1365,7 @@
     <div class="modal-back hidden" id="editorBack">
       <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
         <h2 id="editorTitle">局面エディタ</h2>
-        <p>下のパレットで駒を選んで、盤のマスをタップして置いてね。キング（あんぽんたん）は各色1つ以上が必須（最大8個まで）。キングを複数置くときは、設定の「ルール」で複数キングの終了条件（1つ取られたら終了／全部取られたら負け）を選んでね。</p>
+        <p>下のパレットで駒を選んで、盤のマスをタップして置いてね。キング（あんぽんたん）は各色1つ以上が必須（最大8個まで）。キングを複数置くときは、下の「ルール」で複数キングの終了条件（1つ取られたら終了／全部取られたら負け）を選んでね。</p>
         <div class="ed-board" id="editorBoard"></div>
         <div class="ed-pal" id="editorPalette"></div>
         <div class="diff-row">
@@ -1275,6 +1373,18 @@
             <select id="editorTurnSel">
               <option value="w">しろ</option>
               <option value="b">くろ</option>
+            </select>
+          </label>
+        </div>
+        <div class="diff-row ed-rule-row">
+          <label for="editorRuleSel">ルール（終了条件）
+            <select id="editorRuleSel">
+              <option value="normal" selected>通常（チェックメイト）</option>
+              <option value="kingtake">キング取り（取ったら勝ち）</option>
+              <option value="multifirst">複数キング（1つ取られたら終了）</option>
+              <option value="multiall">複数キング（全部取られたら負け）</option>
+              <option value="threecheck">3チェック（3回チェックで勝ち）</option>
+              <option value="koth">キング・オブ・ザ・ヒル（中央到達で勝ち）</option>
             </select>
           </label>
         </div>
@@ -3930,6 +4040,7 @@
       if (cheats.unlocked) return;
       cheats.unlocked = true;
       cheatCard.hidden = false;
+      setTab('asobu'); // 神モードカードは「あそぶ」タブにある
       var ly = document.getElementById('legendY');
       if (ly) ly.hidden = false;
       cheatSay('チート解放！かくれ機能が使えるようになったよ。');
@@ -4803,6 +4914,7 @@
     }
 
     function startPuzzle(def) {
+      setTab('play');
       setBoardSize('8'); // パズルは8×8専用
       if (replay) exitReplay(true);
       stopWatchTimer();
@@ -5465,6 +5577,8 @@
       if (BW !== 8 || BH !== 8) { showToast('局面エディタは8×8専用だよ。盤面を8×8に戻したよ'); setBoardSize('8'); if (mode === 'cpu' || mode === '2p') newGame(); }
       edBoard = (game && game.state.board.length === 64) ? game.state.board.slice() : initialState().board.slice();
       edTurn = game ? game.state.turn : 'w';
+      // 今のルール設定をエディタ内のセレクトにも映す（ここで変えれば開始時に反映される）
+      document.getElementById('editorRuleSel').value = multiKingMode ? (multiKingMode === 'first' ? 'multifirst' : 'multiall') : (kingTakeMode ? 'kingtake' : specialRule);
       document.getElementById('editorMsg').textContent = '';
       renderEditor();
       var back = document.getElementById('editorBack');
@@ -5539,14 +5653,21 @@
         msg1.scrollIntoView({ block: 'center' });
         return;
       }
-      if ((wk > 1 || bk > 1) && !multiKingMode) {
+      var edRule = document.getElementById('editorRuleSel').value;
+      if ((wk > 1 || bk > 1) && edRule !== 'multifirst' && edRule !== 'multiall') {
         var msg2 = document.getElementById('editorMsg');
-        msg2.textContent = 'キングが複数あるよ。設定の「ルール」で「複数キング（1つ取られたら終了）」か「複数キング（全部取られたら負け）」を選んでから開始してね。';
-        msg2.scrollIntoView({ block: 'center' });
+        msg2.textContent = 'キングが複数あるよ。上の「ルール（終了条件）」で「複数キング（1つ取られたら終了）」か「複数キング（全部取られたら負け）」を選んでから開始してね。';
+        document.getElementById('editorRuleSel').scrollIntoView({ block: 'center' });
         return;
       }
+      // エディタで選んだルールを本設定にも反映してから開始する
+      kingTakeMode = edRule === 'kingtake';
+      multiKingMode = edRule === 'multifirst' ? 'first' : edRule === 'multiall' ? 'all' : '';
+      specialRule = (kingTakeMode || multiKingMode) ? 'normal' : edRule;
+      document.getElementById('ruleSel').value = edRule;
       editorStartState = { board: edBoard.slice(), turn: edTurn, castling: { wK: false, wQ: false, bK: false, bQ: false }, ep: -1, half: 0, full: 1 };
       document.getElementById('editorBack').classList.add('hidden');
+      setTab('play');
       if (kind === 'cpu') { if (mode !== 'cpu') setMode('cpu'); else newGame(); }
       else { if (mode !== '2p') setMode('2p'); else newGame(); }
       showToast('自作局面で対局開始！');
@@ -5580,6 +5701,40 @@
       document.documentElement.style.setProperty('--last', colors[ev.target.value] || colors.yellow);
     });
     document.getElementById('editorBtn').addEventListener('click', openEditor);
+
+    /* ---------- タブ形式UI（対戦・設定・あそぶ・記録・ガイド） ---------- */
+    var CARD_GROUPS = {
+      onlineCard: 'settings', profileCard: 'settings', dataCard: 'settings',
+      extCard: 'asobu', puzzleCard: 'asobu', watchCard: 'asobu', cheatCard: 'asobu',
+      recordPlusCard: 'records', dictCard: 'guide'
+    };
+    document.querySelectorAll('.panel > .card').forEach(function (card, i) {
+      var g = CARD_GROUPS[card.id];
+      if (!g) {
+        var h = card.querySelector('h2');
+        var t = h ? h.textContent : '';
+        g = i === 0 ? 'settings' : /戦績|保存した対局|振り返り|実績|棋譜/.test(t) ? 'records' : 'guide';
+      }
+      card.setAttribute('data-group', g);
+    });
+    function setTab(name) {
+      document.body.setAttribute('data-tab', name);
+      document.querySelectorAll('.tabbar button').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-tab-btn') === name);
+      });
+      window.scrollTo(0, 0);
+    }
+    document.querySelectorAll('.tabbar button').forEach(function (b) {
+      b.addEventListener('click', function () { setTab(b.getAttribute('data-tab-btn')); });
+    });
+    [['quickNewBtn', 'newGameBtn'], ['quickUndoBtn', 'undoBtn'], ['quickHintBtn', 'hintBtn'], ['quickFlipBtn', 'flipBtn'], ['resetSettingsBtn2', 'resetSettingsBtn']].forEach(function (pair) {
+      document.getElementById(pair[0]).addEventListener('click', function () { document.getElementById(pair[1]).click(); });
+    });
+    // 対局が始まる操作をしたら「対戦」タブへ戻る
+    ['newGameBtn', 'tournamentBtn', 'seriesBtn', 'endgameBtn', 'openingBtn', 'rushBtn', 'watchBtn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function () { setTab('play'); });
+    });
     document.getElementById('editorCancelBtn').addEventListener('click', function () {
       document.getElementById('editorBack').classList.add('hidden');
     });
